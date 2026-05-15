@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Neon Heart</title>
+
+<style>
+
+body{
+margin:0;
+overflow:hidden;
+background:black;
+font-family:monospace;
+}
+
+/* PANTALLA INICIAL */
+#bootScreen{
+position:fixed;
+inset:0;
+background:radial-gradient(circle,#180018,black);
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+color:#ff4fd8;
+z-index:9999;
+
+text-shadow:
+0 0 10px #ff4fd8,
+0 0 30px #ff00ff;
+}
+
+#bootScreen h1{
+letter-spacing:3px;
+}
+
+#bootScreen input,
+#bootScreen button{
+
+background:black;
+border:1px solid #ff4fd8;
+color:#ff4fd8;
+
+padding:10px;
+margin-top:10px;
+
+font-family:monospace;
+
+box-shadow:0 0 15px #ff4fd8;
+}
+
+#bootScreen button{
+cursor:pointer;
+}
+
+/* CORAZÓN */
+#heart{
+position:relative;
+width:100vw;
+height:100vh;
+overflow:hidden;
+transform-origin:center;
+}
+
+/* TEXTO TE AMO */
+.item{
+position:absolute;
+
+color:#ff4fd8;
+font-weight:bold;
+
+text-shadow:
+0 0 5px #ff4fd8,
+0 0 10px #ff4fd8,
+0 0 25px #ff00ff,
+0 0 50px #ff00ff;
+
+transition:all .5s ease;
+
+user-select:none;
+}
+
+/* MENSAJE FINAL */
+#finalMessage{
+
+position:fixed;
+inset:0;
+
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+
+text-align:center;
+
+opacity:0;
+
+z-index:999;
+
+transition:opacity 2s ease;
+
+pointer-events:none;
+}
+
+/* FELIZ CUMPLE */
+.finalTitle{
+
+color:#00f0ff;
+
+font-size:55px;
+font-weight:bold;
+
+text-decoration:underline;
+
+text-shadow:
+0 0 10px #00f0ff,
+0 0 25px #00f0ff,
+0 0 60px #00f0ff;
+}
+
+/* TE AMO UN MOGOLLÓN */
+.finalSub{
+
+margin-top:25px;
+
+color:#00f0ff;
+
+font-size:40px;
+font-weight:bold;
+
+text-decoration:underline;
+
+text-shadow:
+0 0 10px #00f0ff,
+0 0 25px #00f0ff,
+0 0 60px #00f0ff;
+}
+
+/* LLUVIA */
+.confetti{
+
+position:fixed;
+
+top:-20px;
+
+font-size:20px;
+
+animation:fall linear forwards;
+
+z-index:50;
+}
+
+@keyframes fall{
+
+to{
+transform:
+translateY(110vh)
+rotate(360deg);
+}
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- INTRO -->
+<div id="bootScreen">
+
+<h1>🎂 INITIALIZE BIRTHDAY SYSTEM 🎂</h1>
+
+<p>ENTER ACCESS KEY</p>
+
+<input id="pass" type="password">
+
+<button onclick="checkPass()">START</button>
+
+<p id="msg"></p>
+
+</div>
+
+<!-- CORAZÓN -->
+<div id="heart"></div>
+
+<!-- MENSAJE FINAL -->
+<div id="finalMessage">
+
+<div class="finalTitle">
+🎂 FELIZ CUMPLE MI VIDA 🎂
+</div>
+
+<div class="finalSub">
+TE AMO UN MOGOLLÓN 💖
+</div>
+
+</div>
+
+<script>
+
+/* CONTRASEÑA */
+function checkPass(){
+
+const value =
+document.getElementById("pass").value;
+
+if(value ===
+"felizcumpleamordemivida"){
+
+document
+.getElementById("bootScreen")
+.style.display = "none";
+
+startBirthday();
+startHeart();
+
+}else{
+
+document
+.getElementById("msg")
+.innerText =
+"ACCESS DENIED";
+}
+}
+
+/* EFECTO CUMPLE */
+function startBirthday(){
+
+setInterval(()=>{
+
+const c =
+document.createElement("div");
+
+c.className = "confetti";
+
+c.innerText =
+Math.random() > .5
+? "💖"
+: "🎂";
+
+c.style.left =
+Math.random()
+* window.innerWidth + "px";
+
+c.style.animationDuration =
+(3 + Math.random()*3)
++ "s";
+
+c.style.color = "#ff4fd8";
+
+document.body.appendChild(c);
+
+setTimeout(()=>{
+c.remove();
+},6000);
+
+},150);
+}
+
+/* FORMA CORAZÓN */
+function hx(t){
+
+return 16 *
+Math.pow(Math.sin(t),3);
+}
+
+function hy(t){
+
+return 13*Math.cos(t)
+- 5*Math.cos(2*t)
+- 2*Math.cos(3*t)
+- Math.cos(4*t);
+}
+
+/* CORAZÓN */
+function startHeart(){
+
+const heart =
+document.getElementById("heart");
+
+/* LATIDO */
+setInterval(()=>{
+
+heart.style.transform =
+`scale(${
+1 +
+Math.sin(Date.now()/250)
+*0.03
+})`;
+
+},30);
+
+function point(){
+
+const t =
+Math.random()
+* Math.PI * 2;
+
+const r =
+Math.sqrt(Math.random());
+
+const x = hx(t);
+const y = hy(t);
+
+const spread =
+1 - r*0.85;
+
+return{
+x:x*spread,
+y:y*spread
+};
+}
+
+const TOTAL = 1300;
+
+let i = 0;
+
+const interval = setInterval(()=>{
+
+if(i++ > TOTAL){
+
+clearInterval(interval);
+
+setTimeout(()=>{
+
+document
+.getElementById("finalMessage")
+.style.opacity = 1;
+
+},1500);
+
+return;
+}
+
+const p = point();
+
+const el =
+document.createElement("div");
+
+el.className = "item";
+
+el.innerText =
+"💖 TE AMO";
+
+const cx =
+window.innerWidth / 2;
+
+const cy =
+window.innerHeight / 2;
+
+const scale = 34;
+
+el.style.left =
+cx + p.x*scale + "px";
+
+el.style.top =
+cy - p.y*scale + "px";
+
+el.style.opacity = 0;
+
+el.style.transform =
+"scale(0.2)";
+
+heart.appendChild(el);
+
+setTimeout(()=>{
+
+el.style.opacity = 1;
+
+el.style.transform =
+"scale(1)";
+
+},20);
+
+},10);
+}
+
+</script>
+
+</body>
+</html>
